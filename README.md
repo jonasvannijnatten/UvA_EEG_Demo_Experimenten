@@ -22,8 +22,8 @@ MacOS & Linux:
 
 ## 4. Sync environment as intended by instructor
 Open a terminal in VS code and run:  
-`uv sync`
-
+`uv sync`  
+   
 <kbd><img src="README_files/images/VS_Code_uv_sync.gif" width=800/></kbd>  
 
 ## 5. Run your app/test/script
