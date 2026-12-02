@@ -1,5 +1,5 @@
 # Installation
-## 1. Install uv (if not yet installed)
+## 1.1 Install uv (if not yet installed)
 Windows:  
 `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
@@ -7,27 +7,27 @@ MacOS & Linux:
 `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 
-## 2. Download .zip file from Github  
+## 1.2 Download .zip file from Github  
 * Download the project as .zip file  
 * Unzip the file in a handy place  
  
 <kbd><img src="README_files/images/download_zip.png" width=800/></kbd>  
 
-## 3. Open VS Code in the correct folder
+## 1.3 Open VS Code in the correct folder
 * Open VS Code  
 * Click File > Open Folder  
 * Select the folder where you just unzipped the project  
 
 <kbd><img src="README_files/images/VS_Code_open_folder.gif" width=800/></kbd>  
 
-## 4. Sync environment as intended by instructor
+## 1.4 Sync environment as intended by instructor
 Open a terminal in VS code and run:  
 `uv sync`  
    
 <kbd><img src="README_files/images/VS_Code_uv_sync.gif" width=800/></kbd>  
 
-## 5. Run your app/test/script
-Run the demo's by typing the following command:  
+# 2. Run your app/test/script
+Run the demo's by typing the following command in the terminal:  
 `uv run name_of_script.py`  
 For this EEG demo there are three scripts.   
 1. Demo_Artefacten.py  
