@@ -24,6 +24,7 @@ def connect_serial_port(serial_connected=True):
     portnr = []
 
     if serial_connected:
+        print('getting a list of serial devices')
         # Retrieve a list of available serial ports
         # Each entry is a ListPortInfo object
         portlist = list(serial.tools.list_ports.comports())
@@ -63,12 +64,17 @@ def choose_COM_port(ports):
         port.device (str), e.g. "COM3"
     """
 
+    # input check
+    if not isinstance(ports, list):
+        raise TypeError('ports should be a list of available serial ports')
+
     def drpdwn_callback():
         """
         Callback executed when the OK button is pressed.
         Retrieves the selected display string and maps it
         back to the corresponding COM port name.
         """
+
         nonlocal selection
         display_value = var.get()
         selection = port_map[display_value]  # Extract COM port only
@@ -89,6 +95,7 @@ def choose_COM_port(ports):
 
     # List of display strings for the dropdown menu
     display_options = list(port_map.keys())
+    print(f'serial port options:\n {display_options}')
 
     # Create a hidden root window (required by Tkinter)
     root = tk.Tk()
@@ -145,6 +152,15 @@ def send(port, marker_value):
         Marker value to send (0–255).
     """
 
+    # Input checks
+    if not isinstance(port, serial.serialwin32.Serial):
+        raise TypeError('port should be a serial object')
+
+    if not isinstance(marker_value, int):
+        raise TypeError('the marker value should be an integer')
+    if not marker_value>0 and marker_value<256:
+        raise ValueError('The marker value should be between a and 255')
+
     # Convert integer marker to a single byte
     marker = marker_value.to_bytes(1, byteorder='big')
 
@@ -164,6 +180,11 @@ def test_markers(serial_connected=True, marker_range=10):
     marker_range (int):
         The range of marker values to send (e.g., 10 will send markers 1–10).
     """
+    if not isinstance(serial_connected, bool):
+        raise TypeError('EEG_connected should be boolean')
+
+    if not isinstance(marker_range, int) or not marker_range>0:
+        raise ValueError('marker range should be positive integer')
     
     print('\nRunning a marker test (Send)')
 
@@ -188,10 +209,9 @@ def read_markers():
     print('\nRunning marker test (Read)')
     # Connect to the serial device
     port = connect_serial_port(True)
-    print(port.port)
 
     try:
-        print('reading markers.\nPress Ctrl + Esc to exit the program.')
+        print('reading markers.\nPress Ctrl + c to exit the program.')
         while True:
             data = port.read(1)  # Read 10 bytes
             if data:
@@ -208,8 +228,13 @@ def read_markers():
 # this section only runs if this file is executed directly
 if __name__ == '__main__':
     # Run a simple marker test
-    test_choice = int(input("I will run a test script to test the serial connection. Press 1 if you want to test sending, press 2 if you want to test reading.").strip())
-    if test_choice == 1:
+    test_choice = input("I will run a test script to test the serial connection. \n"
+    "- Press 1 if you want to test sending\n"
+    "- Press 2 if you want to test reading\n"
+    "- Press any other key to exit\n").strip()
+    if test_choice == '':
+        pass
+    elif test_choice == 1:
         test_markers()
     elif test_choice == 2:
         read_markers()
