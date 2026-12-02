@@ -12,7 +12,7 @@ MacOS & Linux:
 * Unzip the file in a handy place  
   
 ![image](download_zip.png)  
-<img style="border: .5px solid;" src="download_zip.png">
+<img style="border: .5px solid black;" src="download_zip.png">
 ## 3. Open VS Code in the correct folder
 * Open VS Code  
 * Click File > Open Folder  
