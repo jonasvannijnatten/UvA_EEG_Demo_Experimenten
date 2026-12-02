@@ -3,7 +3,8 @@
 # Python translation of Demo_FlankerTaak.txt.
 # Uses interactive_figure for stimulus presentation and keyboard responses.
 #
-# Conditions / EEG markers:
+# Conditions / EEG markers
+
 #   1 = congruent, centre arrow right   (marker 31; response 'l')
 #   2 = congruent, centre arrow left    (marker 32; response 'a')
 #   3 = incongruent, centre arrow right (marker 33; response 'l')
@@ -53,6 +54,9 @@ def main(debugging = False):
 
     # Connect to EEG hardware only if explicitly requested above.
     if EEG_CONNECTED:
+        # try to make a connection to the serial cable
+        # report error if something unexpected happens
+        # return None if no device is found
         try:
             serial_port = markers.connect_serial_port(EEG_CONNECTED)
         except (ImportError, OSError) as error:
@@ -60,37 +64,50 @@ def main(debugging = False):
             print("An exception occurred:", type(error).__name__)
             return
 
+        # quit the experiment when EEG_CONNECTED is True but connection to serial cable fails
         if serial_port is None:
             print("Aborting: markers cannot be sent.")
             return
 
+    # initialize interactive figure
     interactive_figure.create(hide_labels=True, hide_toolbar=True)
     if not debugging:
         interactive_figure.toggle_fullscreen()
 
+    # initialize new data array
     data_all_trials = create_empty_data()
+
+    # run experiment in a try loop in order to catch unexpected errors
     try:
+        # tun the whole experiment
         data_all_trials = run_experiment(
             number_of_trials=number_of_trials,
             instruction_duration=instruction_duration,
             break_trials=break_trials,
             break_duration=break_duration,
         )
+
+        # store the data from the experiment
         if debugging:
-            save_data(data_all_trials, participant_number)
-        else:
             save_data(data_all_trials, participant_number, 'DEBUG')
+        else:
+            save_data(data_all_trials, participant_number)
+
+        # show exit screen
         show_instructions(
             "You are done with the experiment.\n"
             "Thank you for participating.",
             duration=0,
             continue_text="Press any key to close this window.",
         )
+
     except Exception:
         # Preserve completed trials when an error occurs.
         if data_all_trials["trial"]:
             save_data(data_all_trials, participant_number, suffix="_ERROR")
         raise
+
+    # in case of an error, close the interactive figure and serial port connection
     finally:
         interactive_figure.close()
         if serial_port is not None:
@@ -115,10 +132,42 @@ def create_empty_data():
     }
 
 
-def run_experiment(number_of_trials, instruction_duration, break_trials, break_duration):
-    """Present instructions, run all trials, and return trial-level data."""
+def run_experiment(number_of_trials=40, instruction_duration=5, break_trials=20, break_duration=5):
+    """
+    Present instructions, run all trials, and return trial-level data.
+    
+    Inputs:
+    - number_of_trials: and integer indicating the number of trials
+    - instruction_duration: the duration in seconds for how long each instruction is shown
+    - break_trials: the number of trials after which the participats gets a break
+    - break_duraiont: the minimum duration per break in seconds
+    """
+
+    # input checks
+    if not isinstance(number_of_trials, int):
+        raise TypeError('The number of trials should be an integer')
+    if not number_of_trials>=0:
+        raise ValueError('The number of trials should be a positive integer')
+
+    if not isinstance(instruction_duration, int):
+        raise TypeError('The instruction duration should be an integer')
+    if not instruction_duration>=0:
+        raise ValueError('The instruction duration should be a positive integer')
+
+    if not isinstance(break_trials, int):
+        raise TypeError('The break trials should be an integer')
+    if not break_trials>=0:
+        raise ValueError('The break trials should be a positive integer')
+    
+    if not isinstance(break_duration, int):
+        raise TypeError('The break duration should be an integer')
+    if not instruction_duration>=0:
+        raise ValueError('The break duration should be a positive integer')
+    
+
     data_all_trials = create_empty_data()
 
+    # show task instructions
     instructions = (
         "You are about to do a Flanker task.\n\n"
         "During this task, nine arrows will appear on screen in a 3 by 3 rectangle.\n"
@@ -131,10 +180,16 @@ def run_experiment(number_of_trials, instruction_duration, break_trials, break_d
 
     # The MATLAB version samples one of the four conditions independently per trial.
     for trial in range(1, number_of_trials + 1):
+        # choose random condition per trial
         condition = random.randint(1, 4)
+
+        # run the trial
         response_key, correct, rt = run_trial(condition)
+
+        # store relevant info about the condition of this trial
         info = CONDITION_INFO[condition]
 
+        # append trial data to all_data
         data_all_trials["trial"].append(trial)
         data_all_trials["condition"].append(condition)
         data_all_trials["condition_name"].append(info["name"])
@@ -145,11 +200,13 @@ def run_experiment(number_of_trials, instruction_duration, break_trials, break_d
         data_all_trials["correct"].append(correct)
         data_all_trials["RT"].append(rt)
 
+        # print trial info
         print(
             f"trial: {trial}, condition: {condition}, key: {response_key}, "
             f"correct: {correct}, RT: {rt}"
         )
 
+        # give participant a break
         if trial < number_of_trials and trial % break_trials == 0:
             break_instructions = (
                 f"You are at trial {trial} of {number_of_trials}.\n\n"
@@ -185,7 +242,8 @@ def run_trial(condition):
 
     # Present the 3 by 3 arrow array for 200 ms and collect an early response.
     show_flanker_stimulus(condition)
-    markers.send(serial_port,info["marker"])
+    if EEG_CONNECTED:
+        markers.send(serial_port,info["marker"])
     start_time = time.perf_counter()
     interactive_figure.wait_for_interaction(0.2)
     response_key = normalise_key(interactive_figure.get_last_key_press())
@@ -229,13 +287,17 @@ def normalise_key(response_key):
 def show_flanker_stimulus(condition):
     """Draw the appropriate 3 by 3 array of left/right arrows."""
     info = CONDITION_INFO[condition]
+
+    # define the target symbol
     target_arrow = ">" if info["target"] == "right" else "<"
 
+    # define distractor symbol
     if info["congruency"] == "congruent":
         flanker_arrow = target_arrow
     else:
         flanker_arrow = "<" if target_arrow == ">" else ">"
 
+    # reset the figure
     interactive_figure.clear()
     axis = plt.gca()
     axis.set_xlim(0, 1)
@@ -243,10 +305,14 @@ def show_flanker_stimulus(condition):
     axis.set_aspect("equal")
     axis.axis("off")
 
+    # plot distractors
     x_positions = [0.30, 0.50, 0.70]
     y_positions = [0.68, 0.50, 0.32]
-    for row, y_position in enumerate(y_positions):
-        for column, x_position in enumerate(x_positions):
+
+    # loop over x and y coordinates
+    for column, x_position in enumerate(x_positions):
+        for row, y_position in enumerate(y_positions):
+            # plot target in the middle, the flanker at all other positions
             arrow = target_arrow if (row == 1 and column == 1) else flanker_arrow
             plt.text(
                 x_position, y_position, arrow,
@@ -274,8 +340,21 @@ def show_fixation_cross():
     interactive_figure.draw()
 
 
-def show_instructions(instructions, duration, continue_text="Press any key to continue."):
-    """Show an instruction screen, optionally with a countdown."""
+def show_instructions(instructions, duration=5, continue_text="Press any key to continue."):
+    """
+    Show an instruction screen for a specified minimum duration, after which the user can click to continue.
+    After the specified duration the functions waits on user input to continue
+    
+    Inputs:
+    - instructions: a string containing the text to be presented
+    - duration: the minimal duration of the instruction in seconds (default=5)
+    - continue_text: adds text below the instructions once the duration has passed
+
+    Output:
+    An interactive figure showing the instructions.
+    """
+
+    # count down and update the instructions and countdown every second
     for seconds_left in range(duration, 0, -1):
         interactive_figure.clear()
         draw_central_text(f"{instructions}\n\n{seconds_left}", fontsize=20)
@@ -298,14 +377,6 @@ def draw_central_text(text, fontsize):
         wrap=True,
     )
     interactive_figure.draw()
-
-
-# def send_marker(marker_value):
-#     """Send the condition marker when EEG recording is enabled."""
-#     if EEG_CONNECTED and serial_port is not None:
-#         # This follows the marker convention of the MATLAB task: 30 + condition.
-#         # Depending on the serial interface, write may require bytes instead.
-#         serial_port.write(marker_value)
 
 
 def save_data(data_all_trials, participant_number, suffix=""):
@@ -354,6 +425,6 @@ if __name__ == "__main__":
     # Work from the directory containing this script, as in EEG_N_back_task.py.
     os.chdir(os.path.dirname(os.path.realpath(__file__)))
     if not(os.path.isdir('Flanker_data')):
-        os.makedr("Flanker_data", exist_ok=True)
+        os.makedirs("Flanker_data", exist_ok=True)
     print(f"\nCurrent working directory:\n{os.getcwd()}\n")
     main()
