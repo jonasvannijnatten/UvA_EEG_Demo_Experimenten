@@ -38,6 +38,7 @@ CONDITION_INFO = {
 def main(debugging = False):
     """Set up and run the Flanker task."""
     global serial_port
+    serial_port = None
     
     if debugging:
         participant_number = "999"
@@ -89,7 +90,7 @@ def main(debugging = False):
 
         # store the data from the experiment
         if debugging:
-            save_data(data_all_trials, participant_number, 'DEBUG')
+            save_data(data_all_trials, participant_number, '_DEBUG')
         else:
             save_data(data_all_trials, participant_number)
 
@@ -306,8 +307,8 @@ def show_flanker_stimulus(condition):
     axis.axis("off")
 
     # plot distractors
-    x_positions = [0.30, 0.50, 0.70]
-    y_positions = [0.68, 0.50, 0.32]
+    x_positions = [0.42, 0.50, 0.58]
+    y_positions = [0.58, 0.50, 0.42]
 
     # loop over x and y coordinates
     for column, x_position in enumerate(x_positions):
@@ -316,7 +317,7 @@ def show_flanker_stimulus(condition):
             arrow = target_arrow if (row == 1 and column == 1) else flanker_arrow
             plt.text(
                 x_position, y_position, arrow,
-                fontsize=52,
+                fontsize=40,
                 fontweight="bold",
                 horizontalalignment="center",
                 verticalalignment="center",
