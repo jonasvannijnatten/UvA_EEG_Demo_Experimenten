@@ -1,9 +1,10 @@
 # Installation
 ## 1.1 Install uv (if not yet installed)
-Windows:  
+install uv through the terminal  
+Windows powershell:  
 `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
-MacOS & Linux:  
+MacOS & Linux terminal:  
 `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 
@@ -33,3 +34,8 @@ For this EEG demo there are three scripts.
 1. Demo_Artefacten.py  
 2. Demo_OgenOpenDicht.py  
 3. Demo_Flanker.py  
+
+After the Flanker task finishes, it reports correct-trial reaction-time
+statistics and error counts for congruent and incongruent trials, and displays
+these comparisons in a figure. Missed responses are included in the error
+count and are also reported separately.
