@@ -335,7 +335,7 @@
 			<notch>50.0</notch>
 			<notch_enable>NO</notch_enable>
 		</channel>
--->
+
 		<channel n="17">
 			<chid>anin16</chid>
 			<visible>yes</visible>
@@ -355,7 +355,7 @@
 			<notch>50.0</notch>
 			<notch_enable>YES</notch_enable>
 		</channel>
-
+-->
 		<channel n="18">
 			<chid>anin17</chid>
 			<visible>yes</visible>
@@ -375,7 +375,7 @@
 			<notch>50.0</notch>
 			<notch_enable>NO</notch_enable>
 		</channel>
-				
+<!--				
 		<channel n="19">
 			<chid>anin18</chid>
 			<visible>yes</visible>
@@ -395,7 +395,7 @@
 			<notch>50.0</notch>
 			<notch_enable>NO</notch_enable>
 		</channel>
-
+-->
 		<channel n="20">
 			<chid>digin</chid>
 			<visible>yes</visible>
