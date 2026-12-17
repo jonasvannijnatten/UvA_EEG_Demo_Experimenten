@@ -81,6 +81,7 @@ def choose_COM_port(ports):
         print(f'Selected serial port: {display_value}')
         dialog.destroy()
         root.quit()
+        # root.destroy()
 
     # Will store the selected COM port (e.g. "COM3")
     selection = None
@@ -234,9 +235,9 @@ if __name__ == '__main__':
     "- Press any other key to exit\n").strip()
     if test_choice == '':
         pass
-    elif test_choice == 1:
+    elif test_choice == '1':
         test_markers()
-    elif test_choice == 2:
+    elif test_choice == '2':
         read_markers()
 
     
