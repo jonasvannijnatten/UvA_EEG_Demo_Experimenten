@@ -102,6 +102,8 @@ def main(debugging = False):
             continue_text="Press any key to close this window.",
         )
 
+        # data_analysis(data_all_trials)
+
     except Exception:
         # Preserve completed trials when an error occurs.
         if data_all_trials["trial"]:
@@ -362,7 +364,7 @@ def show_instructions(instructions, duration=5, continue_text="Press any key to 
         interactive_figure.wait(1)
 
     interactive_figure.clear()
-    draw_central_text(f"{instructions}\n\n{continue_text}", fontsize=24)
+    draw_central_text(f"{instructions}\n\n{continue_text}", fontsize=20)
     interactive_figure.wait_for_interaction()
 
 
